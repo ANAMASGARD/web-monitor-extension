@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { width: 350px; padding: 15px; font-family: Arial, sans-serif; }
+    .btn { width: 100%; padding: 10px; margin: 5px 0; cursor: pointer; border: none; border-radius: 4px; }
+    .btn-primary { background: #4CAF50; color: white; }
+    .btn-danger { background: #f44336; color: white; }
+    .btn-secondary { background: #2196F3; color: white; }
+    input { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
+    .status { padding: 10px; margin: 10px 0; border-radius: 4px; display: none; }
+    .status.active { display: block; background: #e8f5e9; }
+    .monitor-list { max-height: 200px; overflow-y: auto; margin: 10px 0; }
+    .monitor-item { padding: 8px; background: #f5f5f5; margin: 5px 0; border-radius: 4px; font-size: 12px; }
+    .monitor-item .url { color: #666; word-break: break-all; }
+    .monitor-item .remove { color: red; cursor: pointer; float: right; }
+    h3 { margin: 15px 0 10px; }
+  </style>
+</head>
+<body>
+  <h2>Web Page Monitor</h2>
+  
+  <div id="sessionStatus" class="status">Session Active</div>
+  
+  <button id="startBtn" class="btn btn-primary">Start Session</button>
+  <button id="endBtn" class="btn btn-danger" style="display:none;">End Session</button>
+  
+  <h3>Add Current Page</h3>
+  <input type="text" id="featureName" placeholder="Feature name (e.g., Price, Stock)">
+  <input type="email" id="email" placeholder="Email for notifications">
+  <button id="selectBtn" class="btn btn-secondary">Select Element on Page</button>
+  <div id="selectedPath" style="font-size:11px; color:#666; margin:5px 0;"></div>
+  <button id="addBtn" class="btn btn-primary">Add to Monitor List</button>
+  
+  <h3>Monitored Items</h3>
+  <div id="monitorList" class="monitor-list"></div>
+  
+  <button id="syncBtn" class="btn btn-secondary">Sync to Backend</button>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
