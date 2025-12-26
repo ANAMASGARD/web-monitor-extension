@@ -2,42 +2,107 @@
 <html>
 <head>
   <meta charset="UTF-8">
-  <style>
-    body { width: 350px; padding: 15px; font-family: Arial, sans-serif; }
-    .btn { width: 100%; padding: 10px; margin: 5px 0; cursor: pointer; border: none; border-radius: 4px; }
-    .btn-primary { background: #4CAF50; color: white; }
-    .btn-danger { background: #f44336; color: white; }
-    .btn-secondary { background: #2196F3; color: white; }
-    input { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; }
-    .status { padding: 10px; margin: 10px 0; border-radius: 4px; display: none; }
-    .status.active { display: block; background: #e8f5e9; }
-    .monitor-list { max-height: 200px; overflow-y: auto; margin: 10px 0; }
-    .monitor-item { padding: 8px; background: #f5f5f5; margin: 5px 0; border-radius: 4px; font-size: 12px; }
-    .monitor-item .url { color: #666; word-break: break-all; }
-    .monitor-item .remove { color: red; cursor: pointer; float: right; }
-    h3 { margin: 15px 0 10px; }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h2>Web Page Monitor</h2>
-  
-  <div id="sessionStatus" class="status">Session Active</div>
-  
-  <button id="startBtn" class="btn btn-primary">Start Session</button>
-  <button id="endBtn" class="btn btn-danger" style="display:none;">End Session</button>
-  
-  <h3>Add Current Page</h3>
-  <input type="text" id="featureName" placeholder="Feature name (e.g., Price, Stock)">
-  <input type="email" id="email" placeholder="Email for notifications">
-  <button id="selectBtn" class="btn btn-secondary">Select Element on Page</button>
-  <div id="selectedPath" style="font-size:11px; color:#666; margin:5px 0;"></div>
-  <button id="addBtn" class="btn btn-primary">Add to Monitor List</button>
-  
-  <h3>Monitored Items</h3>
-  <div id="monitorList" class="monitor-list"></div>
-  
-  <button id="syncBtn" class="btn btn-secondary">Sync to Backend</button>
-  
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="#4CAF50" stroke-width="2"/>
+          <path d="M12 6v6l4 2" stroke="#4CAF50" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Web Monitor</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="sessionToggle">
+        <span class="slider"></span>
+        <span class="toggle-label" id="toggleLabel">OFF</span>
+      </label>
+    </header>
+
+    <!-- Configuration Section -->
+    <section class="config-section" id="configSection">
+      <h3>Configuration</h3>
+      
+      <!-- Time Interval -->
+      <div class="form-group">
+        <label>Check Interval</label>
+        <div class="interval-options">
+          <button class="interval-btn active" data-interval="60">1 min</button>
+          <button class="interval-btn" data-interval="300">5 min</button>
+          <button class="interval-btn" data-interval="custom">Custom</button>
+        </div>
+        <div class="custom-interval" id="customInterval" style="display:none;">
+          <input type="number" id="hours" placeholder="H" min="0" max="23">
+          <span>:</span>
+          <input type="number" id="minutes" placeholder="M" min="0" max="59">
+          <span>:</span>
+          <input type="number" id="seconds" placeholder="S" min="0" max="59">
+        </div>
+      </div>
+
+      <!-- Element Selection -->
+      <div class="form-group">
+        <label>Element Selection</label>
+        <button class="btn btn-select" id="selectBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l3 3 3-3M19 9l3 3-3 3"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <line x1="12" y1="2" x2="12" y2="22"/>
+          </svg>
+          Select Element on Page
+        </button>
+        <div class="selected-info" id="selectedInfo"></div>
+      </div>
+
+      <!-- Feature Name -->
+      <div class="form-group">
+        <label>Feature Name</label>
+        <input type="text" id="featureName" placeholder="e.g., Price, Stock Status, Title">
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label>Email for Notifications</label>
+        <div class="email-row">
+          <input type="email" id="email" placeholder="your@email.com">
+          <button class="btn btn-small" id="saveEmailBtn">Save</button>
+        </div>
+        <div class="saved-email" id="savedEmail"></div>
+      </div>
+
+      <!-- Submit -->
+      <button class="btn btn-primary" id="addBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add Monitor
+      </button>
+    </section>
+
+    <!-- Monitoring Stack -->
+    <section class="monitors-section">
+      <div class="section-header">
+        <h3>Active Monitors</h3>
+        <span class="badge" id="monitorCount">0</span>
+      </div>
+      <div class="monitor-list" id="monitorList"></div>
+      
+      <button class="btn btn-sync" id="syncBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 4v6h-6M1 20v-6h6"/>
+          <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+        </svg>
+        Sync to Backend
+      </button>
+    </section>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+  </div>
   <script src="popup.js"></script>
 </body>
 </html>
